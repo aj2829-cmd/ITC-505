@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 8 - Input Validation</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 10px; margin-top: 5px; }
+        .error { color: red; font-size: 0.9em; }
+        #preview { margin-top: 25px; padding: 15px; border: 1px solid #ccc; background: #f7f7f7; }
+    </style>
+</head>
+<body>
+
+<h2>Lab 8: Input Validation</h2>
+
+<form id="contactForm">
+    <label>Full Name:</label>
+    <input type="text" id="name">
+    <div id="nameError" class="error"></div>
+
+    <label>Email:</label>
+    <input type="text" id="email">
+    <div id="emailError" class="error"></div>
+
+    <label>Phone Number:</label>
+    <input type="text" id="phone" placeholder="123-456-7890">
+    <div id="phoneError" class="error"></div>
+
+    <!-- PASSWORD -->
+    <label>Password:</label>
+    <input type="password" id="password">
+    <div id="passwordError" class="error"></div>
+
+    <label>Confirm Password:</label>
+    <input type="password" id="confirmPassword">
+    <div id="confirmPasswordError" class="error"></div>
+
+    <label>Message:</label>
+    <textarea id="message" rows="4"></textarea>
+    <div id="messageError" class="error"></div>
+
+    <button type="submit" style="margin-top:20px;">Submit</button>
+</form>
+
+<!-- XSS-SAFE PREVIEW -->
+<div id="preview">
+    <h3>Safe Output Preview (XSS-Sanitized):</h3>
+    <pre id="output"></pre>
+</div>
+
+<script>
+// ========== INPUT VALIDATION ==========
+document.getElementById("contactForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let valid = true;
+
+    // Clear all errors
+    document.querySelectorAll('.error').forEach(e => e.innerText = "");
+
+    // Full Name
+    const name = document.getElementById("name").value.trim();
+    if (!/^[A-Za-z\s]+$/.test(name)) {
+        document.getElementById("nameError").innerText = "Full name must contain only letters.";
+        valid = false;
+    }
+
+    // Email
+    const email = document.getElementById("email").value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+        document.getElementById("emailError").innerText = "Invalid email format.";
+        valid = false;
+    }
+
+    // Phone
+    const phone = document.getElementById("phone").value.trim();
+    if (!/^\d{3}-\d{3}-\d{4}$/.test(phone)) {
+        document.getElementById("phoneError").innerText = "Format must be 123-456-7890.";
+        valid = false;
+    }
+
+    // Password
+    const password = document.getElementById("password").value.trim();
+    if (password.length < 6) {
+        document.getElementById("passwordError").innerText = "Password must be at least 6 characters.";
+        valid = false;
+    }
+
+    // Confirm Password
+    const confirmPassword = document.getElementById("confirmPassword").value.trim();
+    if (confirmPassword !== password) {
+        document.getElementById("confirmPasswordError").innerText = "Passwords do not match.";
+        valid = false;
+    }
+
+    // Message
+    const msg = document.getElementById("message").value.trim();
+    if (msg.length < 5) {
+        document.getElementById("messageError").innerText = "Message must be at least 5 characters.";
+        valid = false;
+    }
+
+    if (!valid) return;
+
+    // XSS SANITIZATION
+    function sanitize(str) {
+        return str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
+    const safeOutput =
+        "Full Name: " + sanitize(name) + "\n" +
+        "Email: " + sanitize(email) + "\n" +
+        "Phone: " + sanitize(phone) + "\n" +
+        "Password: " + sanitize(password) + "\n" +
+        "Message: " + sanitize(msg);
+
+    document.getElementById("output").innerText = safeOutput;
+
+    alert("Form submitted successfully (client-side only).");
+});
+</script>
+
+</body>
+</html>
